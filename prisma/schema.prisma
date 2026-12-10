@@ -1,0 +1,248 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PlanTier {
+  FREE
+  FOUNDING
+  PRO
+}
+
+enum DealStage {
+  INQUIRY
+  TALKING
+  SIGNED
+  MAKING
+  SENT
+  INVOICED
+  PAID
+  LOST
+}
+
+enum TurnOwner {
+  CREATOR
+  BRAND
+}
+
+enum DeliverableStatus {
+  TODO
+  SENT_FOR_REVIEW
+  CHANGES_ASKED
+  APPROVED
+  POSTED
+}
+
+enum AdRightsType {
+  ORGANIC_ONLY
+  PAID_ADS
+  FOREVER
+}
+
+enum RiskLevel {
+  SAFE
+  WATCH_OUT
+  RISKY
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  LATE
+  PAID
+}
+
+enum KitTheme {
+  STUDIO_LIGHT
+  EDITORIAL_DARK
+}
+
+model User {
+  id                 String    @id @default(uuid())
+  authId             String    @unique
+  email              String    @unique
+  name               String?
+  handle             String    @unique
+  avatarUrl          String?
+  planTier           PlanTier  @default(FREE)
+  subscriptionStatus String?
+  billingCustomerId  String?
+  subscriptionId     String?
+  aiCreditsUsedMonth Int       @default(0)
+  aiCreditsResetAt   DateTime  @default(now())
+  defaultCurrency    String    @default("USD")
+  defaultPaymentDays Int       @default(30)
+  payoutInstructions Json?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  mediaKit        MediaKit?
+  brands          Brand[]
+  deals           Deal[]
+  contractScans   ContractScan[]
+  invoices        Invoice[]
+  supportMessages SupportMessage[]
+}
+
+model MediaKit {
+  id               String    @id @default(uuid())
+  userId           String    @unique
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  headline         String    @default("Independent Creator & Storyteller")
+  bio              String    @default("I partner with thoughtful brands to make honest videos my audience actually enjoys watching.")
+  nicheTags        String[]  @default(["YouTube", "Lifestyle", "UGC"])
+  theme            KitTheme  @default(STUDIO_LIGHT)
+  youtubeHandle    String?
+  youtubeChannelId String?
+  statsSnapshot    Json?
+  statsSyncedAt    DateTime?
+  ratePackages     Json?
+  pastCollabs      Json?
+  isPublished      Boolean   @default(true)
+  updatedAt        DateTime  @updatedAt
+}
+
+model Brand {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  website      String?
+  contactName  String?
+  contactEmail String?
+  notes        String?
+  createdAt    DateTime @default(now())
+
+  deals Deal[]
+
+  @@index([userId])
+}
+
+model Deal {
+  id                    String       @id @default(uuid())
+  userId                String
+  user                  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  brandId               String
+  brand                 Brand        @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  title                 String
+  stage                 DealStage    @default(INQUIRY)
+  turnOwner             TurnOwner    @default(CREATOR)
+  nextActionNote        String?
+  stageDueDate          DateTime?
+  agreedSummary         String?
+  amountCents           Int          @default(0)
+  currency              String       @default("USD")
+  paymentTermsDays      Int          @default(30)
+  adRightsType          AdRightsType @default(ORGANIC_ONLY)
+  adRightsExpiryDate    DateTime?
+  adRightsAlertSentAt   DateTime?
+  exclusivityNotes      String?
+  exclusivityExpiryDate DateTime?
+  portalToken           String       @unique
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  deliverables  Deliverable[]
+  contractScans ContractScan[]
+  invoices      Invoice[]
+  activityLogs  ActivityLog[]
+
+  @@index([userId, stage])
+  @@index([userId, adRightsExpiryDate])
+}
+
+model Deliverable {
+  id              String            @id @default(uuid())
+  dealId          String
+  deal            Deal              @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  platform        String            @default("YouTube")
+  title           String
+  dueDate         DateTime?
+  draftUrl        String?
+  liveUrl         String?
+  status          DeliverableStatus @default(TODO)
+  approvedAt      DateTime?
+  approvedByEmail String?
+  brandFeedback   String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([dealId])
+}
+
+model ContractScan {
+  id             String    @id @default(uuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dealId         String?
+  deal           Deal?     @relation(fields: [dealId], references: [id], onDelete: SetNull)
+  fileKey        String
+  fileName       String
+  overallRisk    RiskLevel
+  plainSummary   String
+  extractedTerms Json?
+  flags          Json
+  modelUsed      String
+  createdAt      DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Invoice {
+  id                 String        @id @default(uuid())
+  userId             String
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dealId             String
+  deal               Deal          @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  invoiceNumber      String
+  amountCents        Int
+  currency           String        @default("USD")
+  issuedAt           DateTime      @default(now())
+  dueAt              DateTime
+  paidAt             DateTime?
+  status             InvoiceStatus @default(DRAFT)
+  autoChaseEnabled   Boolean       @default(false)
+  lastReminderSentAt DateTime?
+  reminderCount      Int           @default(0)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@unique([userId, invoiceNumber])
+  @@index([userId, status])
+  @@index([status, dueAt])
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  dealId    String
+  deal      Deal     @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  actorType String
+  message   String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([dealId, createdAt])
+}
+
+model SupportMessage {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name      String
+  email     String
+  topic     String
+  message   String
+  pageUrl   String?
+  createdAt DateTime @default(now())
+}
+
+model WebhookEvent {
+  id          String   @id
+  provider    String
+  eventType   String
+  processedAt DateTime @default(now())
+}
