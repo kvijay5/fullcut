@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { getCurrentUser } from "@/lib/auth";
 import { sendEmail } from "@/lib/mailer";
 import { prisma } from "@/lib/prisma";
 
@@ -108,11 +109,23 @@ export async function POST(request: NextRequest) {
 
   const { name, email, topic, message, pageUrl } = parsed.data;
 
+  let authenticatedUserId: string | null = null;
+  if (isDatabaseConfigured()) {
+    try {
+      const currentUser = await getCurrentUser();
+      authenticatedUserId = currentUser?.id ?? null;
+    } catch {
+      // Public support submissions should never fail if auth lookup errors
+      authenticatedUserId = null;
+    }
+  }
+
   let savedToDatabase = false;
   if (isDatabaseConfigured()) {
     try {
       await prisma.supportMessage.create({
         data: {
+          userId: authenticatedUserId,
           name,
           email,
           topic,
@@ -142,6 +155,7 @@ export async function POST(request: NextRequest) {
       text: [
         `Name: ${name}`,
         `Email: ${email}`,
+        authenticatedUserId ? `User ID: ${authenticatedUserId}` : null,
         `Topic: ${topic}`,
         pageUrl ? `Page: ${pageUrl}` : null,
         `Saved to DB: ${savedToDatabase ? "yes" : "no (dev fallback)"}`,
