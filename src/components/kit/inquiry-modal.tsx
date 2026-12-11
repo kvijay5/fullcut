@@ -10,6 +10,7 @@ interface InquiryModalProps {
   handle: string;
   creatorName: string;
   theme: KitTheme;
+  demoMode?: boolean;
 }
 
 export function InquiryModal({
@@ -18,6 +19,7 @@ export function InquiryModal({
   handle,
   creatorName,
   theme,
+  demoMode = false,
 }: InquiryModalProps) {
   const [brandName, setBrandName] = useState("");
   const [contactName, setContactName] = useState("");
@@ -50,6 +52,17 @@ export function InquiryModal({
 
     const parsedBudget =
       budgetDollars.trim() !== "" ? Number(budgetDollars) : undefined;
+
+    if (demoMode) {
+      setSent(true);
+      setBrandName("");
+      setContactName("");
+      setContactEmail("");
+      setBudgetDollars("");
+      setProjectIdea("");
+      setSubmitting(false);
+      return;
+    }
 
     try {
       const response = await fetch(
@@ -160,6 +173,15 @@ export function InquiryModal({
               Sent! {creatorName} got your note and will reply to your email
               soon.
             </p>
+            {demoMode ? (
+              <p
+                className={`font-mono text-[11px] uppercase tracking-[0.06em] ${
+                  isDark ? "text-white/60" : "text-[#64646A]"
+                }`}
+              >
+                Sandbox preview — no real email was sent
+              </p>
+            ) : null}
             <button
               type="button"
               onClick={handleClose}

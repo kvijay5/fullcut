@@ -18,7 +18,7 @@ const PLANS = [
       "Everything you need to organize your first brand deals and share a clean media kit.",
     featured: false,
     ctaLabel: "Start free",
-    ctaHref: "/contact?topic=Early+Access",
+    ctaHref: "/login",
     features: [
       "Up to 3 active brand deals",
       "2 Check My Contract scans each month",
@@ -36,10 +36,10 @@ const PLANS = [
       "Full Creator Pro access at more than half off forever for our first 100 solo creators.",
     featured: true,
     ctaLabel: "Claim Founding spot",
-    ctaHref: "/contact?topic=Founding+Creator+spot",
+    ctaHref: "/login?next=%2Fsettings%3Ftab%3Dbilling",
     features: [
       "Unlimited active brand deals",
-      "20 Check My Contract PDF scans each month",
+      "50 Check My Contract scans each month",
       "Automatic late-invoice email reminders",
       "When Brands Must Stop Running Your Ad alerts",
       "Brand Approval Link for fast draft sign-off",
@@ -55,7 +55,7 @@ const PLANS = [
       "Predictable flat pricing once you have steady monthly sponsorships and ad-rights renewals.",
     featured: false,
     ctaLabel: "Choose Creator Pro",
-    ctaHref: "/contact?topic=Creator+Pro",
+    ctaHref: "/login?next=%2Fsettings%3Ftab%3Dbilling",
     features: [
       "Unlimited active brand deals",
       "Unlimited Check My Contract PDF scans",

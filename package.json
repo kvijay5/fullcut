@@ -19,6 +19,7 @@
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.7",
     "clsx": "^2.1.1",
+    "dodopayments": "^2.65.0",
     "dotenv": "^18.0.10",
     "lucide-react": "^1.89.0",
     "next": "16.5.1",

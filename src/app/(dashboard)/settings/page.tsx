@@ -30,6 +30,8 @@ async function SettingsContent() {
         email: user.email,
         handle: user.handle,
         planTier: user.planTier,
+        subscriptionStatus: user.subscriptionStatus,
+        hasBillingCustomer: Boolean(user.billingCustomerId),
         aiCreditsUsedMonth: user.aiCreditsUsedMonth,
         defaultCurrency: user.defaultCurrency,
         defaultPaymentDays: user.defaultPaymentDays,

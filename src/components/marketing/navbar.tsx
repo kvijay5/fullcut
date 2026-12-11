@@ -8,7 +8,7 @@ const NAV_LINKS = [
   { href: "/#how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
   { href: "/contact", label: "Contact" },
-  { href: "/#demo-desk", label: "Try live demo" },
+  { href: "/demo", label: "Try live demo" },
 ] as const;
 
 export function Navbar() {

@@ -301,7 +301,7 @@ function CreateInvoiceModal({
               <div className="flex flex-col gap-2.5 rounded-2xl border border-[#F59E0B]/35 bg-[#FEF3C7] p-4 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs font-medium text-[#78350F]">{errorMsg}</p>
                 <Link
-                  href="/pricing"
+                  href="/settings?tab=billing"
                   className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#111111] px-3 py-1.5 text-xs font-semibold text-white"
                 >
                   <span>Upgrade</span>
@@ -394,7 +394,7 @@ function CreateInvoiceModal({
                   </p>
                   {planTier === "FREE" ? (
                     <Link
-                      href="/pricing"
+                      href="/settings?tab=billing"
                       className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline"
                     >
                       <span>Included on Founding Creator ($9/mo) &amp; Pro</span>
@@ -930,7 +930,7 @@ export function InvoicesClient() {
           <span>{bannerMessage.text}</span>
           {bannerMessage.tone === "pro" ? (
             <Link
-              href="/pricing"
+              href="/settings?tab=billing"
               className="inline-flex items-center gap-1 rounded-xl bg-[#111111] px-3 py-1.5 text-xs font-semibold text-white"
             >
               <Sparkles className="h-3.5 w-3.5 text-[#FDE047]" />

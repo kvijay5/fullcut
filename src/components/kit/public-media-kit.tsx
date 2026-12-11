@@ -29,6 +29,7 @@ export interface PublicMediaKitProps {
     ratePackages: RatePackage[];
     pastCollabs: PastCollab[];
   };
+  demoMode?: boolean;
 }
 
 function getSafeImageCssUrl(rawUrl: string | undefined | null): string | null {
@@ -52,7 +53,11 @@ function getInitials(name: string): string {
   return name.slice(0, 2).toUpperCase();
 }
 
-export function PublicMediaKit({ creator, mediaKit }: PublicMediaKitProps) {
+export function PublicMediaKit({
+  creator,
+  mediaKit,
+  demoMode = false,
+}: PublicMediaKitProps) {
   const [inquiryOpen, setInquiryOpen] = useState(false);
 
   const stats = mediaKit.statsSnapshot;
@@ -89,7 +94,11 @@ export function PublicMediaKit({ creator, mediaKit }: PublicMediaKitProps) {
 
   if (mediaKit.theme === "EDITORIAL_DARK") {
     return (
-      <div className="min-h-screen bg-[#222222] text-[#F5F5F4]">
+      <div
+        className={`${
+          demoMode ? "min-h-[640px]" : "min-h-screen"
+        } bg-[#222222] text-[#F5F5F4]`}
+      >
         {/* Minimal Centered Masthead */}
         <header className="border-b border-white/10">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
@@ -327,6 +336,7 @@ export function PublicMediaKit({ creator, mediaKit }: PublicMediaKitProps) {
           handle={creator.handle}
           creatorName={creator.name}
           theme={mediaKit.theme}
+          demoMode={demoMode}
         />
       </div>
     );
@@ -334,7 +344,11 @@ export function PublicMediaKit({ creator, mediaKit }: PublicMediaKitProps) {
 
   /* STUDIO_LIGHT Theme */
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#111111]">
+    <div
+      className={`${
+        demoMode ? "min-h-[640px]" : "min-h-screen"
+      } bg-[#FFFFFF] text-[#111111]`}
+    >
       {/* Minimal Top Bar + 1px Solid #111111 Hairline Rule */}
       <header className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between border-b border-[#111111] py-5">
@@ -601,6 +615,7 @@ export function PublicMediaKit({ creator, mediaKit }: PublicMediaKitProps) {
         handle={creator.handle}
         creatorName={creator.name}
         theme={mediaKit.theme}
+        demoMode={demoMode}
       />
     </div>
   );
