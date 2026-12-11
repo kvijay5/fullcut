@@ -6,8 +6,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Check,
   Copy,
+  Download,
   ExternalLink,
   Plus,
+  Receipt,
   Save,
   ShieldCheck,
   Trash2,
@@ -24,6 +26,7 @@ import {
   DEAL_STAGE_META,
   DEAL_STAGES,
   DELIVERABLE_STATUS_META,
+  formatMoney,
   formatShortDate,
   toDateInputValue,
 } from "@/lib/format";
@@ -808,6 +811,82 @@ function DealDrawerContent({
                       {badge.label}
                     </span>
                   </Link>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Invoices */}
+        <section className="space-y-3 rounded-2xl border border-slate-100 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Receipt className="h-4 w-4 text-[#111111]" />
+              <h3 className="text-xs font-bold uppercase tracking-[0.06em] text-[#111111]">
+                Invoices ({deal.invoices.length})
+              </h3>
+            </div>
+            <Link
+              href={`/invoices?dealId=${deal.id}`}
+              className="text-xs font-semibold text-[#2563EB] hover:underline"
+            >
+              Create Invoice →
+            </Link>
+          </div>
+
+          {deal.invoices.length === 0 ? (
+            <p className="text-xs text-[#64646A]">
+              No invoice created for this deal yet. Generate a 0%-commission
+              PDF invoice when you&apos;re ready to get paid.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {deal.invoices.map((inv) => {
+                const badgeClass =
+                  inv.status === "PAID"
+                    ? "bg-[#D1FAE5] text-[#047857]"
+                    : inv.status === "LATE"
+                      ? "bg-[#FEE2E2] text-[#B91C1C]"
+                      : inv.status === "SENT"
+                        ? "bg-[#EFF6FF] text-[#2563EB]"
+                        : "bg-slate-100 text-slate-700";
+
+                return (
+                  <div
+                    key={inv.id}
+                    className="flex items-center justify-between gap-3 rounded-xl bg-[#F4F6FA]/70 px-3.5 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs font-bold text-[#111111]">
+                          {inv.invoiceNumber}
+                        </span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-medium uppercase ${badgeClass}`}
+                        >
+                          {inv.status}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.04em] text-[#64646A]">
+                        Due {formatShortDate(inv.dueAt)}
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-2.5">
+                      <span className="font-mono text-xs font-bold tabular-nums text-[#111111]">
+                        {formatMoney(inv.amountCents, inv.currency)}
+                      </span>
+                      <a
+                        href={`/api/invoices/${inv.id}/pdf`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Download ${inv.invoiceNumber} PDF`}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white text-[#2563EB] shadow-xs hover:bg-[#EFF6FF]"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                  </div>
                 );
               })}
             </div>
