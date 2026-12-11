@@ -10,6 +10,7 @@ import type {
   RatePackage,
   StatsSnapshot,
 } from "@/lib/validators/media-kit";
+import { toSafeHttpUrl } from "@/lib/safe-url";
 import { formatCompactNumber } from "@/lib/youtube";
 
 export interface PublicMediaKitProps {
@@ -33,16 +34,8 @@ export interface PublicMediaKitProps {
 }
 
 function getSafeImageCssUrl(rawUrl: string | undefined | null): string | null {
-  if (!rawUrl) return null;
-  try {
-    const parsed = new URL(rawUrl);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return null;
-    }
-    return parsed.toString().replace(/["'()\\]/g, "");
-  } catch {
-    return null;
-  }
+  const safeUrl = toSafeHttpUrl(rawUrl);
+  return safeUrl ? safeUrl.replace(/["'()\\]/g, "") : null;
 }
 
 function getInitials(name: string): string {
@@ -197,17 +190,20 @@ export function PublicMediaKit({
                           {collab.title}
                         </p>
                       </div>
-                      {collab.link ? (
-                        <a
-                          href={collab.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`View ${collab.brandName} collab`}
-                          className="shrink-0 text-[#F5F5F4]/70 hover:text-white"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                        </a>
-                      ) : null}
+                      {(() => {
+                        const safeCollabLink = toSafeHttpUrl(collab.link);
+                        return safeCollabLink ? (
+                          <a
+                            href={safeCollabLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`View ${collab.brandName} collab`}
+                            className="shrink-0 text-[#F5F5F4]/70 hover:text-white"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        ) : null;
+                      })()}
                     </div>
                   </div>
                 );
@@ -525,17 +521,20 @@ export function PublicMediaKit({
                             </p>
                           </div>
 
-                          {collab.link ? (
-                            <a
-                              href={collab.link}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-[0.05em] text-[#111111] underline underline-offset-4"
-                            >
-                              <Plus className="h-3 w-3" />
-                              <span>View Post</span>
-                            </a>
-                          ) : null}
+                          {(() => {
+                            const safeCollabLink = toSafeHttpUrl(collab.link);
+                            return safeCollabLink ? (
+                              <a
+                                href={safeCollabLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-[0.05em] text-[#111111] underline underline-offset-4"
+                              >
+                                <Plus className="h-3 w-3" />
+                                <span>View Post</span>
+                              </a>
+                            ) : null;
+                          })()}
                         </div>
                       </article>
                     );

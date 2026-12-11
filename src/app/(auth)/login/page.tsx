@@ -4,22 +4,15 @@ import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Mail, Sparkles } from "lucide-react";
+import { toSafeRelativePath } from "@/lib/safe-url";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
-
-function getSafeNextPath(rawNext: string | null): string {
-  if (!rawNext) return "/overview";
-  if (!rawNext.startsWith("/") || rawNext.startsWith("//") || rawNext.includes("\\")) {
-    return "/overview";
-  }
-  return rawNext;
-}
 
 function LoginCard() {
   const searchParams = useSearchParams();
   const supabaseReady = isSupabaseConfigured();
 
   const authErrorParam = searchParams.get("error");
-  const nextPath = getSafeNextPath(searchParams.get("next"));
+  const nextPath = toSafeRelativePath(searchParams.get("next"), "/overview");
 
   const [email, setEmail] = useState("");
   const [loadingGoogle, setLoadingGoogle] = useState(false);

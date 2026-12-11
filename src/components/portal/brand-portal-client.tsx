@@ -21,6 +21,7 @@ import {
   formatMoney,
   formatShortDate,
 } from "@/lib/format";
+import { toSafeHttpUrl } from "@/lib/safe-url";
 
 interface PortalDeliverable {
   id: string;
@@ -180,37 +181,46 @@ function PortalDeliverableCard({
       </div>
 
       {/* Draft & Live links */}
-      {item.draftUrl || item.liveUrl ? (
-        <div className="mt-4 flex flex-wrap gap-2.5">
-          {item.draftUrl ? (
-            <a
-              href={item.draftUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#111111] bg-[#FAF9F6] px-4 py-2 text-xs font-semibold text-[#111111] transition-colors hover:bg-[#FDE047]/40"
-            >
-              <span>Open Draft Link</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
-          ) : null}
+      {(() => {
+        const safeDraftUrl = toSafeHttpUrl(item.draftUrl);
+        const safeLiveUrl = toSafeHttpUrl(item.liveUrl);
 
-          {item.liveUrl ? (
-            <a
-              href={item.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#111111]/20 bg-white px-4 py-2 text-xs font-semibold text-[#111111] hover:border-[#111111]"
-            >
-              <span>View Live Post</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
-          ) : null}
-        </div>
-      ) : (
-        <p className="mt-3 text-xs text-[#64646A]">
-          {creatorName} hasn&apos;t attached a draft link yet.
-        </p>
-      )}
+        if (!safeDraftUrl && !safeLiveUrl) {
+          return (
+            <p className="mt-3 text-xs text-[#64646A]">
+              {creatorName} hasn&apos;t attached a draft link yet.
+            </p>
+          );
+        }
+
+        return (
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            {safeDraftUrl ? (
+              <a
+                href={safeDraftUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#111111] bg-[#FAF9F6] px-4 py-2 text-xs font-semibold text-[#111111] transition-colors hover:bg-[#FDE047]/40"
+              >
+                <span>Open Draft Link</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            ) : null}
+
+            {safeLiveUrl ? (
+              <a
+                href={safeLiveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#111111]/20 bg-white px-4 py-2 text-xs font-semibold text-[#111111] hover:border-[#111111]"
+              >
+                <span>View Live Post</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            ) : null}
+          </div>
+        );
+      })()}
 
       {/* Approval receipt or previous feedback */}
       {item.status === "APPROVED" && item.approvedAt ? (

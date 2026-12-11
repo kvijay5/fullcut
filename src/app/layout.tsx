@@ -25,13 +25,37 @@ const instrumentSerif = Instrument_Serif({
   variable: "--font-serif",
 });
 
+function resolveMetadataBase(): URL {
+  const raw = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  if (!raw) return new URL("http://localhost:3000");
+  try {
+    return new URL(raw);
+  } catch {
+    return new URL("http://localhost:3000");
+  }
+}
+
 export const metadata: Metadata = {
+  metadataBase: resolveMetadataBase(),
   title: {
-    default: "Fullcut — Keep 100% of every brand deal",
+    default: "Fullcut — Keep 100% of Your Brand Deals",
     template: "%s | Fullcut",
   },
   description:
     "Your brand deals, plain-English contract checker, live media kit, and invoice reminders in one calm workspace—with 0% commission on your earnings.",
+  openGraph: {
+    type: "website",
+    siteName: "Fullcut",
+    title: "Fullcut — Keep 100% of Your Brand Deals",
+    description:
+      "Brand deals, plain-English contract scans, live media kit, and 0%-cut invoice reminders built for solo YouTubers and UGC creators.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Fullcut — Keep 100% of Your Brand Deals",
+    description:
+      "Brand deals, plain-English contract scans, live media kit, and 0%-cut invoice reminders built for solo YouTubers and UGC creators.",
+  },
 };
 
 export default function RootLayout({
@@ -44,7 +68,7 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakartaSans.variable} ${jetBrainsMono.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#FAF9F6] font-sans text-[#111111] selection:bg-[#FDE047] selection:text-[#111111]">
+      <body className="min-h-full overflow-x-clip bg-[#FAF9F6] font-sans text-[#111111] selection:bg-[#FDE047] selection:text-[#111111]">
         {children}
       </body>
     </html>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { toSafeHttpUrl } from "@/lib/safe-url";
 import type { User } from "@/generated/prisma/client";
 
 const RESERVED_HANDLES = new Set([
@@ -24,10 +25,20 @@ const RESERVED_HANDLES = new Set([
   "portal",
 ]);
 
+const optionalPayoutLinkSchema = z
+  .string()
+  .trim()
+  .max(300)
+  .refine(
+    (val) => val === "" || toSafeHttpUrl(val) !== null,
+    "Please enter a valid payment link starting with https:// or http://."
+  )
+  .optional();
+
 const payoutInstructionsSchema = z
   .object({
-    paypalLink: z.string().trim().max(300).optional(),
-    stripeLink: z.string().trim().max(300).optional(),
+    paypalLink: optionalPayoutLinkSchema,
+    stripeLink: optionalPayoutLinkSchema,
     bankDetails: z.string().trim().max(1000).optional(),
     upiId: z.string().trim().max(150).optional(),
     notes: z.string().trim().max(1000).optional(),

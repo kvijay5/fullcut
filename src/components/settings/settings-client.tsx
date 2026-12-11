@@ -16,6 +16,7 @@ import {
   User as UserIcon,
   Wallet,
 } from "lucide-react";
+import { toSafeHttpUrl } from "@/lib/safe-url";
 
 export interface PayoutInstructionsData {
   paypalLink?: string;
@@ -131,7 +132,15 @@ function SettingsClientInner({
         return;
       }
 
-      window.location.href = data.checkoutUrl;
+      const safeCheckoutUrl = toSafeHttpUrl(data.checkoutUrl);
+      if (!safeCheckoutUrl) {
+        setBillingError(
+          "Received an unexpected checkout link. Please contact support."
+        );
+        return;
+      }
+
+      window.location.assign(safeCheckoutUrl);
     } catch {
       setBillingError(
         "Network error while opening checkout. Please try again."
@@ -161,7 +170,15 @@ function SettingsClientInner({
         return;
       }
 
-      window.location.href = data.portalUrl;
+      const safePortalUrl = toSafeHttpUrl(data.portalUrl);
+      if (!safePortalUrl) {
+        setBillingError(
+          "Received an unexpected portal link. Please contact support."
+        );
+        return;
+      }
+
+      window.location.assign(safePortalUrl);
     } catch {
       setBillingError(
         "Network error while opening the billing portal. Please try again."

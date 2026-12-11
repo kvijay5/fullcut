@@ -127,12 +127,12 @@ export default function MarketingHomePage() {
           {/* Right-side floating creator desk preview */}
           <div id="demo-desk" className="lg:col-span-6">
             <div className="rounded-[24px] border border-[#111111]/12 bg-[#F4F6FA] p-4 shadow-[0_20px_60px_rgba(15,23,42,0.08)] sm:p-6">
-              <div className="mb-4 flex items-center justify-between px-1">
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#EF4444]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#10B981]" />
-                  <span className="ml-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[#64646A]">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 px-1">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#EF4444]" />
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#F59E0B]" />
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#10B981]" />
+                  <span className="ml-1 truncate font-mono text-[11px] uppercase tracking-[0.06em] text-[#64646A]">
                     YOUR BRAND DESK · LIVE PREVIEW
                   </span>
                 </div>

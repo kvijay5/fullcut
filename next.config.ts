@@ -1,13 +1,16 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
-  experimental: {
-    // Avoid child-process loopback TCP IPC (blocked in restricted environments); remove if running un-sandboxed on Node >=24.13.1
-    turbopackPluginRuntimeStrategy: "forceWorkerThreads",
-  },
+  ...(process.env.VERCEL
+    ? {}
+    : {
+        experimental: {
+          // Avoid child-process loopback TCP IPC locally; Vercel uses its native build strategy cleanly.
+          turbopackPluginRuntimeStrategy: "forceWorkerThreads",
+        },
+      }),
   turbopack: {
     rules: {
       "*.css": {
@@ -15,6 +18,25 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
+      },
+    ];
   },
 };
 

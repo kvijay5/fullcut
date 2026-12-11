@@ -35,6 +35,7 @@ import {
   DELIVERABLE_PLATFORM_VALUES,
   DELIVERABLE_STATUS_VALUES,
 } from "@/lib/validators/deals";
+import { toSafeHttpUrl } from "@/lib/safe-url";
 
 interface DealDrawerProps {
   dealId: string | null;
@@ -150,10 +151,42 @@ function DeliverableRow({
         />
       </div>
 
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.04em] text-[#64646A]">
-          {item.dueDate ? `DUE ${formatShortDate(item.dueDate)}` : "NO DUE DATE"}
-        </span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="font-mono text-[10px] uppercase tracking-[0.04em] text-[#64646A]">
+            {item.dueDate ? `DUE ${formatShortDate(item.dueDate)}` : "NO DUE DATE"}
+          </span>
+          {(() => {
+            const safeDraftUrl = toSafeHttpUrl(item.draftUrl);
+            const safeLiveUrl = toSafeHttpUrl(item.liveUrl);
+            return (
+              <>
+                {safeDraftUrl ? (
+                  <a
+                    href={safeDraftUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] hover:underline"
+                  >
+                    <span>Draft</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                ) : null}
+                {safeLiveUrl ? (
+                  <a
+                    href={safeLiveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#047857] hover:underline"
+                  >
+                    <span>Live</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                ) : null}
+              </>
+            );
+          })()}
+        </div>
         <button
           type="button"
           disabled={saving}

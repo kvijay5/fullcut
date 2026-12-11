@@ -509,7 +509,7 @@ export function DealsClient() {
       {boardError ? (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 rounded-2xl bg-[#FEE2E2] px-4 py-3 text-sm font-medium text-[#B91C1C]"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#FEE2E2] px-4 py-3 text-sm font-medium text-[#B91C1C]"
         >
           <span>{boardError}</span>
           <Link

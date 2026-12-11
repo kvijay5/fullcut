@@ -423,7 +423,7 @@ export function RiskReportView({
                 </div>
 
                 {isExpanded ? (
-                  <pre className="mt-3 whitespace-pre-wrap rounded-xl bg-[#FAF9F6] p-4 font-sans text-xs leading-relaxed text-[#111111]">
+                  <pre className="mt-3 whitespace-pre-wrap break-words rounded-xl bg-[#FAF9F6] p-4 font-sans text-xs leading-relaxed text-[#111111]">
                     {flag.politePushbackEmail}
                   </pre>
                 ) : null}

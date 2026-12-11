@@ -1,19 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { toSafeRelativePath } from "@/lib/safe-url";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-
-function getSafeNextPath(rawNext: string | null): string {
-  if (!rawNext) return "/overview";
-  if (!rawNext.startsWith("/") || rawNext.startsWith("//") || rawNext.includes("\\")) {
-    return "/overview";
-  }
-  return rawNext;
-}
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const code = searchParams.get("code");
-  const safeNext = getSafeNextPath(searchParams.get("next"));
+  const safeNext = toSafeRelativePath(searchParams.get("next"), "/overview");
 
   if (
     !code ||

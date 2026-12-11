@@ -738,7 +738,10 @@ export function DemoSandboxClient() {
             </div>
 
             {/* Mobile horizontal quick tab pills */}
-            <div className="flex max-w-full items-center gap-1.5 overflow-x-auto pb-0.5 lg:hidden">
+            <nav
+              aria-label="Demo workspace tabs"
+              className="flex w-full min-w-0 items-center gap-1.5 overflow-x-auto pb-1 lg:hidden"
+            >
               {NAV_ITEMS.map((item) => {
                 const isActive = activeTab === item.id;
                 return (
@@ -746,7 +749,7 @@ export function DemoSandboxClient() {
                     key={item.id}
                     type="button"
                     onClick={() => setActiveTab(item.id)}
-                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
+                    className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                       isActive
                         ? "bg-[#2563EB] text-white"
                         : "bg-white text-[#64646A] ring-1 ring-slate-200"
@@ -756,7 +759,7 @@ export function DemoSandboxClient() {
                   </button>
                 );
               })}
-            </div>
+            </nav>
 
             <div className="hidden items-center gap-3 lg:flex">
               <span className="rounded-full bg-[#D1FAE5] px-3 py-1 font-mono text-[11px] font-medium text-[#047857]">
@@ -1469,7 +1472,7 @@ export function DemoSandboxClient() {
                                   )}
                                 </button>
                               </div>
-                              <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-[#64646A]">
+                              <pre className="whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-[#64646A]">
                                 {flag.politePushbackEmail}
                               </pre>
                             </div>
@@ -1804,7 +1807,7 @@ export function DemoSandboxClient() {
                                 )}
                               </button>
                             </div>
-                            <pre className="mt-3 whitespace-pre-wrap font-sans text-xs leading-relaxed text-[#64646A]">
+                            <pre className="mt-3 whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-[#64646A]">
                               {pitchEmail}
                             </pre>
                           </div>
@@ -1869,7 +1872,7 @@ export function DemoSandboxClient() {
                       <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
                       <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
                     </div>
-                    <span className="rounded-full bg-white px-3 py-0.5 font-mono text-[11px] text-[#64646A]">
+                    <span className="max-w-[190px] truncate rounded-full bg-white px-3 py-0.5 font-mono text-[11px] text-[#64646A] sm:max-w-none">
                       fullcut.app/kit/{workspace.creator.handle}
                     </span>
                     <span className="font-mono text-[10px] uppercase text-[#64646A]">
@@ -1904,12 +1907,12 @@ export function DemoSandboxClient() {
                       Changes!
                     </p>
                   </div>
-                  <span className="rounded-full bg-[#FAF9F6] px-3 py-1 font-mono text-[11px] text-[#64646A]">
+                  <span className="max-w-full truncate rounded-full bg-[#FAF9F6] px-3 py-1 font-mono text-[11px] text-[#64646A]">
                     /portal/{deskCraftDeal.portalToken}
                   </span>
                 </div>
 
-                <div className="rounded-[24px] border border-slate-200 bg-[#FAF9F6] p-6 sm:p-8">
+                <div className="rounded-[24px] border border-slate-200 bg-[#FAF9F6] p-4 sm:p-8">
                   <div className="mx-auto max-w-3xl space-y-6">
                     {/* Portal Header Card */}
                     <div className="rounded-[24px] border border-[#111111]/10 bg-white p-6 shadow-xs">
