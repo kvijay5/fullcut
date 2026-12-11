@@ -3,13 +3,14 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowUpRight, Plus, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Plus, Sparkles, Trash2, X } from "lucide-react";
 import type {
   AdRightsType,
   DealStage,
   TurnOwner,
 } from "@/generated/prisma/client";
 import { DEAL_STAGE_META, DEAL_STAGES } from "@/lib/format";
+import type { ParsedDmDeal } from "@/lib/validators/ai";
 import {
   CURRENCY_VALUES,
   DELIVERABLE_PLATFORM_VALUES,
@@ -19,36 +20,76 @@ interface NewDealModalProps {
   open: boolean;
   onClose: () => void;
   onCreated?: (dealId: string) => void;
+  initialValues?: ParsedDmDeal | null;
 }
 
-export function NewDealModal({ open, onClose, onCreated }: NewDealModalProps) {
+interface DraftDeliverable {
+  platform: string;
+  title: string;
+  dueDate: string;
+}
+
+function normalizePlatform(raw: string): string {
+  const match = DELIVERABLE_PLATFORM_VALUES.find(
+    (item) => item.toLowerCase() === raw.trim().toLowerCase()
+  );
+  return match ?? "Other";
+}
+
+function NewDealModalForm({
+  onClose,
+  onCreated,
+  initialValues,
+}: Omit<NewDealModalProps, "open">) {
   const queryClient = useQueryClient();
 
-  const [brandName, setBrandName] = useState("");
-  const [contactName, setContactName] = useState("");
-  const [contactEmail, setContactEmail] = useState("");
-  const [title, setTitle] = useState("");
-  const [amountDollars, setAmountDollars] = useState("1500");
-  const [currency, setCurrency] = useState<string>("USD");
-  const [paymentTermsDays, setPaymentTermsDays] = useState("30");
+  const [brandName, setBrandName] = useState(initialValues?.brandName ?? "");
+  const [contactName, setContactName] = useState(
+    initialValues?.contactName ?? ""
+  );
+  const [contactEmail, setContactEmail] = useState(
+    initialValues?.contactEmail ?? ""
+  );
+  const [title, setTitle] = useState(initialValues?.title ?? "");
+  const [amountDollars, setAmountDollars] = useState(
+    initialValues ? String(initialValues.amountDollars) : "1500"
+  );
+  const [currency, setCurrency] = useState<string>(
+    initialValues?.currency ?? "USD"
+  );
+  const [paymentTermsDays, setPaymentTermsDays] = useState(
+    initialValues ? String(initialValues.paymentTermsDays) : "30"
+  );
   const [stage, setStage] = useState<DealStage>("INQUIRY");
   const [turnOwner, setTurnOwner] = useState<TurnOwner>("CREATOR");
   const [stageDueDate, setStageDueDate] = useState("");
-  const [agreedSummary, setAgreedSummary] = useState("");
-  const [adRightsType, setAdRightsType] =
-    useState<AdRightsType>("ORGANIC_ONLY");
+  const [agreedSummary, setAgreedSummary] = useState(
+    initialValues?.agreedSummary ?? ""
+  );
+  const [adRightsType, setAdRightsType] = useState<AdRightsType>(
+    initialValues?.adRightsType ?? "ORGANIC_ONLY"
+  );
   const [adRightsExpiryDate, setAdRightsExpiryDate] = useState("");
-  const [deliverablePlatform, setDeliverablePlatform] =
-    useState<string>("YouTube");
-  const [deliverableTitle, setDeliverableTitle] = useState("");
+  const [exclusivityNotes, setExclusivityNotes] = useState(
+    initialValues?.exclusivityNotes ?? ""
+  );
+
+  const [deliverables, setDeliverables] = useState<DraftDeliverable[]>(() => {
+    if (initialValues?.deliverables && initialValues.deliverables.length > 0) {
+      return initialValues.deliverables.map((item) => ({
+        platform: normalizePlatform(item.platform),
+        title: item.title,
+        dueDate: item.dueDate ?? "",
+      }));
+    }
+    return [{ platform: "YouTube", title: "", dueDate: "" }];
+  });
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [limitReached, setLimitReached] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
-
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         onClose();
@@ -56,29 +97,7 @@ export function NewDealModal({ open, onClose, onCreated }: NewDealModalProps) {
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
-
-  if (!open) return null;
-
-  function resetForm() {
-    setBrandName("");
-    setContactName("");
-    setContactEmail("");
-    setTitle("");
-    setAmountDollars("1500");
-    setCurrency("USD");
-    setPaymentTermsDays("30");
-    setStage("INQUIRY");
-    setTurnOwner("CREATOR");
-    setStageDueDate("");
-    setAgreedSummary("");
-    setAdRightsType("ORGANIC_ONLY");
-    setAdRightsExpiryDate("");
-    setDeliverablePlatform("YouTube");
-    setDeliverableTitle("");
-    setErrorMsg(null);
-    setLimitReached(false);
-  }
+  }, [onClose]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -88,6 +107,13 @@ export function NewDealModal({ open, onClose, onCreated }: NewDealModalProps) {
 
     const parsedAmount = Number(amountDollars);
     const parsedDays = Number(paymentTermsDays);
+    const cleanDeliverables = deliverables
+      .filter((item) => item.title.trim().length >= 2)
+      .map((item) => ({
+        platform: item.platform,
+        title: item.title.trim(),
+        dueDate: item.dueDate || stageDueDate || null,
+      }));
 
     try {
       const response = await fetch("/api/deals", {
@@ -110,15 +136,9 @@ export function NewDealModal({ open, onClose, onCreated }: NewDealModalProps) {
             adRightsType === "PAID_ADS" && adRightsExpiryDate
               ? adRightsExpiryDate
               : null,
-          deliverables: deliverableTitle.trim()
-            ? [
-                {
-                  platform: deliverablePlatform,
-                  title: deliverableTitle.trim(),
-                  dueDate: stageDueDate || null,
-                },
-              ]
-            : undefined,
+          exclusivityNotes: exclusivityNotes.trim() || null,
+          deliverables:
+            cleanDeliverables.length > 0 ? cleanDeliverables : undefined,
         }),
       });
 
@@ -145,7 +165,6 @@ export function NewDealModal({ open, onClose, onCreated }: NewDealModalProps) {
       ]);
 
       const createdId = data.deal?.id;
-      resetForm();
       onClose();
       if (createdId && onCreated) {
         onCreated(createdId);
@@ -176,7 +195,7 @@ export function NewDealModal({ open, onClose, onCreated }: NewDealModalProps) {
               id="new-deal-title"
               className="text-xl font-extrabold tracking-[-0.02em] text-[#111111]"
             >
-              Add a Brand Deal
+              {initialValues ? "Review Deal from Message" : "Add a Brand Deal"}
             </h2>
             <p className="mt-1 text-sm text-[#64646A]">
               Keep every promised post, fee, and deadline in one calm card.
@@ -191,6 +210,16 @@ export function NewDealModal({ open, onClose, onCreated }: NewDealModalProps) {
             <X className="h-5 w-5" />
           </button>
         </div>
+
+        {initialValues ? (
+          <div className="mt-4 flex items-center gap-2 rounded-2xl bg-[#EFF6FF] px-4 py-2.5 text-xs font-semibold text-[#2563EB]">
+            <Sparkles className="h-4 w-4 shrink-0" />
+            <span>
+              Filled from your pasted message—double-check the fee and terms
+              before saving.
+            </span>
+          </div>
+        ) : null}
 
         {limitReached ? (
           <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-[#F59E0B]/35 bg-[#FEF3C7] p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -488,35 +517,103 @@ export function NewDealModal({ open, onClose, onCreated }: NewDealModalProps) {
                   className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#F4F6FA]/60 px-3.5 py-2.5 font-mono text-sm text-[#111111] focus:border-[#2563EB] focus:bg-white focus:outline-none"
                 />
               </div>
-            ) : null}
+            ) : (
+              <div>
+                <label
+                  htmlFor="deal-exclusivity-notes"
+                  className="block text-xs font-semibold text-[#111111]"
+                >
+                  Exclusivity notes (optional)
+                </label>
+                <input
+                  id="deal-exclusivity-notes"
+                  type="text"
+                  maxLength={400}
+                  value={exclusivityNotes}
+                  onChange={(event) => setExclusivityNotes(event.target.value)}
+                  placeholder="e.g., No competing audio mics for 14 days"
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#F4F6FA]/60 px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+                />
+              </div>
+            )}
           </div>
 
-          <div className="rounded-2xl bg-[#F4F6FA]/75 p-4">
-            <p className="text-xs font-bold text-[#111111]">
-              What You Promised to Post (optional first deliverable)
-            </p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
-              <select
-                aria-label="Deliverable platform"
-                value={deliverablePlatform}
-                onChange={(event) => setDeliverablePlatform(event.target.value)}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-[#111111] focus:border-[#2563EB] focus:outline-none"
+          <div className="space-y-3 rounded-2xl bg-[#F4F6FA]/75 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-bold text-[#111111]">
+                What You Promised to Post
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  setDeliverables((prev) => [
+                    ...prev,
+                    { platform: "YouTube", title: "", dueDate: "" },
+                  ])
+                }
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline"
               >
-                {DELIVERABLE_PLATFORM_VALUES.map((platform) => (
-                  <option key={platform} value={platform}>
-                    {platform}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="text"
-                maxLength={140}
-                value={deliverableTitle}
-                onChange={(event) => setDeliverableTitle(event.target.value)}
-                placeholder="e.g., 60s YouTube Shoutout"
-                aria-label="First deliverable title"
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-[#111111] focus:border-[#2563EB] focus:outline-none sm:col-span-2"
-              />
+                <Plus className="h-3.5 w-3.5" />
+                <span>Add item</span>
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {deliverables.map((item, idx) => (
+                <div key={idx} className="flex flex-col gap-2 sm:flex-row">
+                  <select
+                    aria-label={`Deliverable ${idx + 1} platform`}
+                    value={item.platform}
+                    onChange={(event) =>
+                      setDeliverables((prev) =>
+                        prev.map((row, rowIdx) =>
+                          rowIdx === idx
+                            ? { ...row, platform: event.target.value }
+                            : row
+                        )
+                      )
+                    }
+                    className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-[#111111] focus:border-[#2563EB] focus:outline-none"
+                  >
+                    {DELIVERABLE_PLATFORM_VALUES.map((platform) => (
+                      <option key={platform} value={platform}>
+                        {platform}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    maxLength={140}
+                    value={item.title}
+                    onChange={(event) =>
+                      setDeliverables((prev) =>
+                        prev.map((row, rowIdx) =>
+                          rowIdx === idx
+                            ? { ...row, title: event.target.value }
+                            : row
+                        )
+                      )
+                    }
+                    placeholder="e.g., 60s YouTube Shoutout"
+                    aria-label={`Deliverable ${idx + 1} title`}
+                    className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-[#111111] focus:border-[#2563EB] focus:outline-none"
+                  />
+                  {deliverables.length > 1 ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDeliverables((prev) =>
+                          prev.filter((_, rowIdx) => rowIdx !== idx)
+                        )
+                      }
+                      aria-label={`Remove deliverable ${idx + 1}`}
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#64646A] hover:bg-[#FEE2E2] hover:text-[#EF4444]"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  ) : null}
+                </div>
+              ))}
             </div>
           </div>
 
@@ -540,5 +637,27 @@ export function NewDealModal({ open, onClose, onCreated }: NewDealModalProps) {
         </form>
       </div>
     </div>
+  );
+}
+
+export function NewDealModal({
+  open,
+  onClose,
+  onCreated,
+  initialValues,
+}: NewDealModalProps) {
+  if (!open) return null;
+
+  const formKey = initialValues
+    ? `prefill-${initialValues.brandName}-${initialValues.title}-${initialValues.amountDollars}`
+    : "blank-deal-form";
+
+  return (
+    <NewDealModalForm
+      key={formKey}
+      onClose={onClose}
+      onCreated={onCreated}
+      initialValues={initialValues}
+    />
   );
 }

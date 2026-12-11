@@ -13,7 +13,6 @@ import {
   Clock,
   Copy,
   FileSearch,
-  Plus,
   Receipt,
   Sparkles,
   TrendingUp,
@@ -204,12 +203,12 @@ export function OverviewClient() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <Link
-                href="/deals?new=1"
+                href="/deals?pasteDm=1"
                 className="group flex items-center justify-between gap-3 rounded-2xl bg-[#F4F6FA]/70 px-4 py-3 text-sm font-semibold text-[#111111] transition-colors hover:bg-[#EFF6FF]"
               >
                 <span className="inline-flex items-center gap-2.5 truncate">
-                  <Plus className="h-4 w-4 shrink-0 text-[#3B82F6]" />
-                  <span className="truncate">Add a new brand deal</span>
+                  <Sparkles className="h-4 w-4 shrink-0 text-[#3B82F6]" />
+                  <span className="truncate">Paste a DM to add deal</span>
                 </span>
                 <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#3B82F6] text-white transition-transform group-hover:translate-x-0.5">
                   <ArrowRight className="h-3.5 w-3.5" />

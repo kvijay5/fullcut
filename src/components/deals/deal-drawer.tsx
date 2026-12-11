@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Plus,
   Save,
+  ShieldCheck,
   Trash2,
   X,
 } from "lucide-react";
@@ -745,6 +746,72 @@ function DealDrawerContent({
           <p className="mt-2.5 truncate rounded-xl bg-white/80 px-3 py-2 font-mono text-[11px] text-[#111111]">
             {portalUrl}
           </p>
+        </section>
+
+        {/* Contract Checks */}
+        <section className="space-y-3 rounded-2xl border border-slate-100 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-[#111111]" />
+              <h3 className="text-xs font-bold uppercase tracking-[0.06em] text-[#111111]">
+                Contract Checks ({deal.contractScans.length})
+              </h3>
+            </div>
+            <Link
+              href={`/contracts?dealId=${deal.id}`}
+              className="text-xs font-semibold text-[#2563EB] hover:underline"
+            >
+              Check a contract PDF →
+            </Link>
+          </div>
+
+          {deal.contractScans.length === 0 ? (
+            <p className="text-xs text-[#64646A]">
+              No contract checked for this deal yet. Upload the brand PDF to
+              spot hidden traps before signing.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {deal.contractScans.map((scan) => {
+                const badge =
+                  scan.overallRisk === "SAFE"
+                    ? {
+                        label: "Looks Fair",
+                        className: "bg-[#D1FAE5] text-[#047857]",
+                      }
+                    : scan.overallRisk === "WATCH_OUT"
+                      ? {
+                          label: "Watch Out",
+                          className: "bg-[#FEF3C7] text-[#B45309]",
+                        }
+                      : {
+                          label: "Risky",
+                          className: "bg-[#FEE2E2] text-[#B91C1C]",
+                        };
+                return (
+                  <Link
+                    key={scan.id}
+                    href={`/contracts?scanId=${scan.id}`}
+                    className="flex items-center justify-between gap-3 rounded-xl bg-[#F4F6FA]/70 px-3.5 py-2.5 transition-colors hover:bg-[#EFF6FF]/60"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-[#111111]">
+                        {scan.fileName}
+                      </p>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.04em] text-[#64646A]">
+                        {formatShortDate(scan.createdAt)}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badge.className}`}
+                    >
+                      {badge.label}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
         </section>
 
         {/* Timeline (ActivityLog) */}

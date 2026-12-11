@@ -26,9 +26,11 @@ import {
   X,
 } from "lucide-react";
 import type { DealStage, TurnOwner } from "@/generated/prisma/client";
+import { AiDmModal } from "@/components/deals/ai-dm-modal";
 import { DealDrawer } from "@/components/deals/deal-drawer";
 import { NewDealModal } from "@/components/deals/new-deal-modal";
 import type { DealListItem, DealsListResponse } from "@/components/deals/types";
+import type { ParsedDmDeal } from "@/lib/validators/ai";
 import {
   AD_RIGHTS_META,
   BOARD_DEAL_STAGES,
@@ -231,10 +233,13 @@ export function DealsClient() {
       : "ALL";
   const qParam = searchParams.get("q") || "";
   const newParam = searchParams.get("new") === "1";
+  const pasteDmParam = searchParams.get("pasteDm") === "1";
   const dealIdParam = searchParams.get("dealId");
 
   const [viewMode, setViewMode] = useState<"board" | "list">("board");
   const [localNewModalOpen, setLocalNewModalOpen] = useState(false);
+  const [localAiDmOpen, setLocalAiDmOpen] = useState(false);
+  const [prefilledDeal, setPrefilledDeal] = useState<ParsedDmDeal | null>(null);
   const [localSelectedDealId, setLocalSelectedDealId] = useState<string | null>(
     null
   );
@@ -242,6 +247,7 @@ export function DealsClient() {
   const [boardError, setBoardError] = useState<string | null>(null);
 
   const newModalOpen = localNewModalOpen || newParam;
+  const aiDmOpen = !newModalOpen && (localAiDmOpen || pasteDmParam);
   const selectedDealId = localSelectedDealId ?? dealIdParam;
 
   function setTurnFilter(nextTurn: "ALL" | "CREATOR" | "BRAND") {
@@ -270,17 +276,35 @@ export function DealsClient() {
   });
 
   function openNewModal() {
+    setPrefilledDeal(null);
     setLocalNewModalOpen(true);
   }
 
   function closeNewModal() {
     setLocalNewModalOpen(false);
+    setPrefilledDeal(null);
     if (searchParams.get("new") === "1") {
       const next = new URLSearchParams(searchParams.toString());
       next.delete("new");
       const qs = next.toString();
       router.replace(`/deals${qs ? `?${qs}` : ""}`);
     }
+  }
+
+  function closeAiDmModal() {
+    setLocalAiDmOpen(false);
+    if (searchParams.get("pasteDm") === "1") {
+      const next = new URLSearchParams(searchParams.toString());
+      next.delete("pasteDm");
+      const qs = next.toString();
+      router.replace(`/deals${qs ? `?${qs}` : ""}`);
+    }
+  }
+
+  function handleParsedDm(parsed: ParsedDmDeal) {
+    closeAiDmModal();
+    setPrefilledDeal(parsed);
+    setLocalNewModalOpen(true);
   }
 
   function openDealDrawer(id: string) {
@@ -443,6 +467,15 @@ export function DealsClient() {
               <span>List</span>
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setLocalAiDmOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-[#111111] shadow-[0_8px_30px_rgba(15,23,42,0.04)] transition-colors hover:bg-[#F4F6FA]"
+          >
+            <Sparkles className="h-4 w-4 text-[#2563EB]" />
+            <span>Paste a DM</span>
+          </button>
 
           <button
             type="button"
@@ -651,10 +684,17 @@ export function DealsClient() {
         </div>
       )}
 
+      <AiDmModal
+        open={aiDmOpen}
+        onClose={closeAiDmModal}
+        onParsed={handleParsedDm}
+      />
+
       <NewDealModal
         open={newModalOpen}
         onClose={closeNewModal}
         onCreated={openDealDrawer}
+        initialValues={prefilledDeal}
       />
 
       <DealDrawer dealId={selectedDealId} onClose={closeDrawer} />
