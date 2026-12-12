@@ -13,21 +13,32 @@ interface SendEmailInput {
   }>;
 }
 
-const smtpUser = process.env.SMTP_USER;
-const smtpPass = process.env.SMTP_PASS;
+function getConfiguredSmtpCreds(): { user: string; pass: string } | null {
+  const user = (process.env.SMTP_USER ?? "").trim();
+  const pass = (process.env.SMTP_PASS ?? "").replace(/\s+/g, "").trim();
 
-const transporter =
-  smtpUser && smtpPass
-    ? nodemailer.createTransport({
-        service: "gmail",
-        auth: { user: smtpUser, pass: smtpPass },
-      })
-    : null;
+  if (
+    !user ||
+    !pass ||
+    user === "your-gmail-address@gmail.com" ||
+    pass === "your-gmail-app-password"
+  ) {
+    return null;
+  }
+
+  return { user, pass };
+}
+
+export function isSmtpConfigured(): boolean {
+  return getConfiguredSmtpCreds() !== null;
+}
 
 export async function sendEmail(
   input: SendEmailInput
 ): Promise<{ sent: boolean; mode: "smtp" | "console" }> {
-  if (!transporter) {
+  const creds = getConfiguredSmtpCreds();
+
+  if (!creds) {
     console.log("[Fullcut Mailer — Dev Console Mode]", {
       to: input.to,
       replyTo: input.replyTo,
@@ -37,8 +48,13 @@ export async function sendEmail(
     return { sent: true, mode: "console" };
   }
 
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: { user: creds.user, pass: creds.pass },
+  });
+
   await transporter.sendMail({
-    from: `"Fullcut" <${smtpUser}>`,
+    from: `"Fullcut" <${creds.user}>`,
     to: input.to,
     replyTo: input.replyTo,
     subject: input.subject,

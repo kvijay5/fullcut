@@ -159,6 +159,28 @@ export async function fetchYouTubeChannelStats(
   );
 
   if (!channelRes.ok) {
+    let apiErrorMsg = "";
+    try {
+      const errBody = (await channelRes.json()) as {
+        error?: { message?: string };
+      };
+      apiErrorMsg = errBody.error?.message ?? "";
+    } catch {
+      apiErrorMsg = "";
+    }
+
+    console.error("[Fullcut YouTube API] Channel lookup failed:", {
+      status: channelRes.status,
+      reason: apiErrorMsg.slice(0, 300),
+    });
+
+    if (channelRes.status === 400 || channelRes.status === 403) {
+      throw new YouTubeServiceError(
+        503,
+        "YouTube Data API v3 isn't enabled or YOUTUBE_API_KEY was rejected. Check Google Cloud Console, or enter your numbers manually below."
+      );
+    }
+
     throw new YouTubeServiceError(
       503,
       "YouTube couldn't be reached right now. Try again in a moment, or enter your numbers manually."
