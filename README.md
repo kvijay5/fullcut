@@ -1,97 +1,115 @@
 # Fullcut
 
-**Keep your full cut.** Fullcut is a 0%-commission brand deal desk, plain-English contract checker, live media kit, and invoice reminder platform built for solo YouTubers and UGC creators.
+**Keep your full cut.** Fullcut is a 0%-commission brand deal desk, plain-English AI contract checker, live media kit, and invoice reminder platform built for solo YouTubers and UGC creators.
 
-> Creators always get paid directly using their own PayPal, Stripe, bank wire, or UPI details. Fullcut never takes a cut or touches brand-to-creator payouts.
+**Live App:** [https://fullcut-theta.vercel.app](https://fullcut-theta.vercel.app)  
+**Interactive Sandbox (No Signup Required):** [https://fullcut-theta.vercel.app/demo](https://fullcut-theta.vercel.app/demo)
 
----
-
-## Features
-
-- **Home Action Center (`/overview`)**: Highlights whose turn it is (**Your Turn** vs. **Waiting on Brand**), urgent reminders, expiring paid ad rights, and money waiting to land.
-- **Your Brand Deals (`/deals`)**: Drag-and-drop Kanban board (`@dnd-kit`) and table view, slide-over deal drawer with editable **What We Agreed** notes, **What You Promised to Post** deliverable checklists, and 1-click **Paste a DM** AI deal extraction.
-- **Check My Contract (`/contracts`)**: Private PDF upload (Supabase private bucket + short-lived signed URLs) scanned natively with Gemini Flash to flag perpetual ad rights, broad exclusivity, slow Net-60 payment clauses, and missing kill fees—complete with copy-paste polite pushback emails.
-- **Waiting to Get Paid (`/invoices`)**: Crisp PDF invoices (`@react-pdf/renderer`) printing your direct payout details (`PayPal.me`, Stripe Payment Link, Bank Wire, UPI), 1-click email delivery with PDF attachment, and automated escalating reminders for Pro/Founding users.
-- **Ad Rights Tracker (`/ad-rights`)**: Tracks paid-ad license expiry dates and perpetual-usage traps with ready-to-send 90-day renewal pitch emails.
-- **Live Media Kit (`/media-kit` & `/kit/[handle]`)**: Syncs verified YouTube stats, switches cleanly between **Studio Light** and **Editorial Dark** themes, showcases past work & rate packages, and routes inbound brand inquiries directly into Your Brand Deals.
-- **Brand Approval Link (`/portal/[token]`)**: Zero-login review link where brands view drafts and click **Approve Draft** or **Ask for Changes** with timestamped audit logs.
-- **Interactive Live Demo (`/demo`)**: Try Maya Creates' complete workspace immediately—no signup or database writes required.
+> **0% Commission Promise:** Creators always get paid directly via their own saved PayPal, Stripe, bank wire, or UPI details printed on every invoice. Fullcut never touches or takes a percentage of brand-to-creator sponsorship payouts.
 
 ---
 
-## Tech Stack ($0 Month-1 Architecture)
+## Core Features
 
-- **Framework:** Next.js 16 (App Router, Turbopack), TypeScript (`strict`), Tailwind CSS v4, Lucide React, TanStack Query
-- **Database & ORM:** Supabase PostgreSQL + Prisma 7 (`@prisma/adapter-pg`)
-- **Auth & Private Storage:** Supabase Auth (Google OAuth + Email Magic Link) + private bucket `contracts-private`
-- **AI:** `@google/genai` (`gemini-2.5-flash` for PDF contracts, `gemini-2.5-flash-lite` for pasted DMs) with Zod schema enforcement & `<user_document>` delimiters
-- **PDFs:** `@react-pdf/renderer` (standard offline PDF fonts)
-- **Email:** Unified `src/lib/mailer.ts` wrapper (Nodemailer + Gmail SMTP App Password in Month 1, console fallback in dev, 1-file swap ready for Resend)
-- **Billing & Crons:** Dodo Payments (`dodopayments`) for Fullcut subscriptions + Vercel Daily Cron (`/api/cron/daily`) secured with `CRON_SECRET`
+- **Live Creator Media Kit & YouTube Stats Sync (`/media-kit`, `/kit/[handle]`)**  
+  Sync live subscriber counts and average recent views directly from **YouTube Data API v3**, showcase past collabs and rate packages, toggle between **Studio Light** and **Editorial Dark** themes, and route inbound brand inquiries directly into your workspace.
+- **AI Deal / DM Parser (`/deals` → Paste a DM)**  
+  Paste messy Instagram DMs, WhatsApp chats, or sponsor emails wrapped with prompt-injection guards (`<user_document>`). Gemini (`gemini-3.5-flash-lite` with automatic fallback) extracts brand contact info, pay, net terms, ad rights, and deliverables into structured JSON validated by Zod.
+- **AI Contract Red-Flag Scanner (`/contracts` → Check My Contract)**  
+  Upload sponsorship PDFs privately to Supabase (`contracts-private` bucket, 5-minute signed URLs only). Gemini (`gemini-3.5-flash`) reads native PDFs to catch perpetual paid-ad grabs, overly broad exclusivity, slow Net-60 terms, unlimited revisions, and missing kill fees—paired with copy-paste polite pushback emails.
+- **Deliverable, Paid Usage-Rights & Approval Link Tracker (`/overview`, `/deals`, `/ad-rights`, `/portal/[token]`)**  
+  Track **Your Turn** vs. **Waiting on Brand** priorities, manage drag-and-drop deal stages (`@dnd-kit`), send a zero-login **Brand Approval Link** where sponsors click **Approve Draft** or **Ask for Changes** with timestamped audit logs, and track timed paid-ad expirations with 90-day renewal pitch templates.
+- **PDF Invoicing & Automated Overdue Reminders (`/invoices`, `/api/cron/daily`)**  
+  Generate minimalist PDF invoices (`@react-pdf/renderer`) printing your direct payout details, email PDFs to brands in 1 click (`src/lib/mailer.ts`), and run daily idempotent Vercel Cron overdue marking, polite follow-ups, and 14-day ad-rights alerts.
+- **Subscription Billing via Dodo Payments (`/settings?tab=billing`, `/api/webhooks/payments`)**  
+  Supports **Free**, **Founding Creator ($9/mo)**, and **Creator Pro ($19/mo)** subscriptions with Standard Webhooks verification and idempotent `WebhookEvent` deduplication.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| **Framework & UI** | Next.js 16 (App Router, `cacheComponents`, Turbopack), React 19, TypeScript (`strict`), Tailwind CSS v4, Lucide React, `@dnd-kit`, TanStack Query |
+| **Database & ORM** | Supabase PostgreSQL + Prisma 7 (`@prisma/adapter-pg`) |
+| **Auth & Storage** | Supabase Auth (Google OAuth + Email Magic Link) & private bucket `contracts-private` |
+| **AI Models** | `@google/genai` (`gemini-3.5-flash` & `gemini-3.5-flash-lite` with automatic model fallback and Zod schemas) |
+| **Integrations** | YouTube Data API v3, `@react-pdf/renderer`, Nodemailer (Gmail SMTP App Password), Dodo Payments (`dodopayments`), Vercel Cron |
+
+---
+
+## Architecture & Folder Structure
+
+```text
+Projects/fullcut/
+├── prisma/
+│   ├── schema.prisma                # 10 relational models (User, MediaKit, Brand, Deal, Deliverable, ContractScan, Invoice, ActivityLog, SupportMessage, WebhookEvent)
+│   └── seed.ts                      # Standalone idempotent demo creator seed script
+├── src/
+│   ├── app/
+│   │   ├── (marketing)/             # Public pages (/, /pricing, /contact, /privacy, /terms, /refunds)
+│   │   ├── (auth)/login/            # Google OAuth & Magic Link sign-in UI
+│   │   ├── (dashboard)/             # Auth-protected workspace (/overview, /deals, /contracts, /invoices, /ad-rights, /media-kit, /settings)
+│   │   ├── demo/                    # Zero-auth interactive live creator sandbox (/demo)
+│   │   ├── kit/[handle]/            # Public creator Media Kit (Studio Light & Editorial Dark)
+│   │   ├── portal/[token]/          # Zero-login Brand Approval Link (/portal/[token])
+│   │   └── api/                     # Tenant-scoped API routes, Dodo webhooks (/api/webhooks/payments), & daily cron (/api/cron/daily)
+│   ├── components/                  # Modular UI components grouped by feature domain
+│   ├── lib/                         # Prisma singleton, Supabase SSR/Admin, Gemini AI, YouTube sync, PDF renderer, Mailer, Dodo helper, safe URL guards
+│   └── proxy.ts                     # Next.js 16 proxy refreshing Supabase sessions & protecting dashboard routes
+├── next.config.ts                   # Cache Components + production security headers
+├── prisma.config.ts                 # Prisma 7 datasource & env loader
+└── vercel.json                      # Daily 09:00 UTC cron configuration (/api/cron/daily)
+```
 
 ---
 
 ## Local Setup
 
-1. **Install dependencies**
+1. **Clone the repository and install dependencies**
 
    ```bash
+   git clone https://github.com/kvijay5/fullcut.git
+   cd fullcut
    npm install
    ```
 
-2. **Create `.env.local`**
-
-   Copy `.env.example` to `.env.local` and fill in your credentials:
+2. **Configure environment variables**
 
    ```bash
    cp .env.example .env.local
    ```
 
-3. **Generate Prisma Client & push schema**
+   Fill in your Supabase PostgreSQL (`DATABASE_URL`, `DIRECT_URL`), Supabase Auth/Storage (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`), and optional integration keys (`GEMINI_API_KEY`, `YOUTUBE_API_KEY`, `SMTP_*`, `FOUNDER_EMAIL`, `CRON_SECRET`, `DODO_*`).
+
+3. **Generate Prisma Client and sync your database schema**
 
    ```bash
    npx prisma generate
    npx prisma db push
    ```
 
-4. **Optional: seed Maya's demo creator workspace into PostgreSQL**
+   *(If managing schema changes via Prisma Migrate locally, you can initialize/run migrations with `npx prisma migrate dev`.)*
 
-   ```bash
-   npx tsx prisma/seed.ts
-   ```
+4. **Create the private storage bucket in Supabase**
 
-5. **Run the dev server**
+   In Supabase Storage, ensure a **private** bucket named `contracts-private` exists (10 MB max file size, `application/pdf` allowed MIME type).
+
+5. **Run locally**
 
    ```bash
    npm run dev
    ```
 
-   Visit `http://localhost:3000` for the marketing site and `http://localhost:3000/demo` to explore the interactive sandbox without auth setup.
+   Open `http://localhost:3000` (or `http://localhost:3000/demo` to explore Maya Creates' workspace immediately without authentication).
 
 ---
 
-## Production Deployment Checklist
+## Verification & Quality Checks
 
-### 1. Supabase (Database, Auth & Private Contract Storage)
-- Create a Supabase project and copy the pooled `DATABASE_URL` (`?pgbouncer=true`) and direct `DIRECT_URL` (port `5432`).
-- Run `npx prisma db push` against your production database.
-- Create a **private** storage bucket named **`contracts-private`** (10 MB max file size, `application/pdf`). Never make this bucket public.
-- Enable **Email Magic Link** and **Google OAuth** in **Authentication → Providers**.
-- Under **Authentication → URL Configuration**, set:
-  - **Site URL:** `https://your-domain.com`
-  - **Redirect URLs:** `https://your-domain.com/auth/callback`
-- In Google Cloud Console (OAuth Client), add the Supabase callback URI plus `https://your-domain.com/auth/callback` if needed by your OAuth setup.
-
-### 2. Google AI, YouTube & Gmail SMTP
-- Set `GEMINI_API_KEY` (keep `GEMINI_CONTRACT_MODEL=gemini-2.5-flash` and `GEMINI_FAST_MODEL=gemini-2.5-flash-lite`).
-- Set `YOUTUBE_API_KEY` (YouTube Data API v3 enabled) for Live Media Kit channel stats sync.
-- Set `SMTP_USER` (Gmail address), `SMTP_PASS` (Gmail App Password), and `FOUNDER_EMAIL` for support messages, brand inquiries, approval alerts, and invoice emails.
-
-### 3. Dodo Payments (Subscriptions Only)
-- Create two subscription products in Dodo Payments (**Founding Creator** and **Creator Pro**) and set `DODO_FOUNDING_PRODUCT_ID`, `DODO_PRO_PRODUCT_ID`, `DODO_API_KEY`, and `DODO_ENVIRONMENT` (`test_mode` or `live_mode`).
-- Register webhook endpoint `https://your-domain.com/api/webhooks/payments` in Dodo Payments, subscribe to subscription & payment events, and save the signing key as `DODO_WEBHOOK_SECRET`.
-
-### 4. Vercel Deployment & Daily Cron
-- Push the repository to GitHub/GitLab and import into Vercel with root directory configured as the Next.js app directory.
-- Add all variables from `.env.example` in **Vercel Project → Settings → Environment Variables** and set `NEXT_PUBLIC_APP_URL=https://your-domain.com`.
-- Set a strong random string for `CRON_SECRET` so Vercel Cron (`vercel.json` → `/api/cron/daily` at `09:00 UTC` daily) authenticates overdue invoice marking, auto-reminders, and 14-day ad-rights alerts securely.
+```bash
+npx prisma validate
+npx tsc --noEmit
+npm run lint
+npm run build
+```
