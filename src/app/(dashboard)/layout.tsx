@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { connection } from "next/server";
 import { DashboardProviders } from "@/components/dashboard/providers";
 import { DashboardShell } from "@/components/dashboard/shell";
 import { requireUser } from "@/lib/auth";
@@ -8,6 +9,7 @@ async function AuthenticatedDashboard({
 }: {
   children: ReactNode;
 }) {
+  await connection();
   const user = await requireUser();
 
   return (

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import {
   SettingsClient,
   type PayoutInstructionsData,
@@ -20,6 +21,7 @@ function parsePayoutInstructions(raw: unknown): PayoutInstructionsData {
 }
 
 async function SettingsContent() {
+  await connection();
   const user = await requireUser();
 
   return (
